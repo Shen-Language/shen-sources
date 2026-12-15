@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/)
 
 ## [Unreleased]
 
+### Added
+
+- `shen.*type-failure-hook*`: set to a function, it receives the goals
+  the checker tries when a definition's rule or an expression fails to
+  typecheck, then what failed, before the type error. A tool can use them
+  to say where in the source the failure is. Checks that pass cost nothing
+  more. See [type failure hook](doc/type-failure-hook.md).
+
 ## [43.7] - 2026-11-19
 
 ### Fixed

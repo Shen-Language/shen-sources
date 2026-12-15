@@ -18,6 +18,42 @@
       [true true false false])
     skip)
 
+(set *type-failure-events* [])
+
+(report "type failure hook"
+
+  (let Hook (set shen.*type-failure-hook*
+                 (/. E (set *type-failure-events* [E | (value *type-failure-events*)])))
+       Def (hd (read-from-string
+                "(define type-failure-bad {number --> number} X -> (+ X c#34;sc#34;))"))
+       Count (set shen.*infs* 0)
+       Error (trap-error (shen.typecheck Def (protect A)) (/. E (error-to-string E)))
+       Watched (inferences)
+       Off (set shen.*type-failure-hook* false)
+       Events (reverse (value *type-failure-events*))
+       Recount (set shen.*infs* 0)
+       Unwatched (trap-error (shen.typecheck Def (protect A)) (/. E (error-to-string E)))
+       Plain (inferences)
+    [Error (hd (reverse Events))
+     (element? [shen.goal "s" number] (map (/. E [(hd E) (hd (tl E)) (hd (tl (tl E)))]) Events))
+     (value shen.*watching*) (= Unwatched Error)
+     (= (length Events) (length (value *type-failure-events*))) (<= Watched Plain)])
+  [(make-string "type error in rule 1 of type-failure-bad~%")
+   [shen.rule-failed type-failure-bad 1] true false true true true]
+
+  (let Reset (set *type-failure-events* [])
+       Hook (set shen.*type-failure-hook*
+                 (/. E (set *type-failure-events* [E | (value *type-failure-events*)])))
+       Def (hd (read-from-string
+                "(define type-failure-good {number --> number} X -> (+ X 1))"))
+       Type (shen.typecheck Def (protect A))
+       OtherType (shen.typecheck Def [string --> string])
+       AfterDefinition (value *type-failure-events*)
+       Expression (shen.typecheck [+ 1 "a"] number)
+       Off (set shen.*type-failure-hook* false)
+    [Type OtherType AfterDefinition Expression (hd (value *type-failure-events*))])
+  [[number --> number] false [] false [shen.expression-failed [[+ 1] "a"]]])
+
 (report "S43.1 public functions"
 
   (map (fn arity) [char-stream? read-unit-string write-string])
