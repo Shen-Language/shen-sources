@@ -12,6 +12,12 @@ listed under [Unreleased](#unreleased), as in the changelog.
 
 ## Unreleased
 
+## 43.9
+
+Ports that override `shen.read-loop` or call it with a nonempty byte list
+should check the third argument. It now holds bytes in reverse order.
+The public `read` and `lineread` interfaces are unchanged.
+
 ## 43.8
 
 ### Type failure hook

@@ -9,7 +9,7 @@
 \\ Report the portable kernel release. The pristine source still identifies
 \\ itself as 43.1.
 (override (set *version*))
-(set *version* "43.8")
+(set *version* "43.9")
 
 (insert-after (set *absolute*) (set *residue*))
 (set *absolute* [])

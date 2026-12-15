@@ -32,7 +32,7 @@
 (set *infs* 0)
 (set *hush* false)
 (set *optimise* false)
-(set *version* "43.8")
+(set *version* "43.9")
 (set *names* [])
 (set *step* false)
 (set *it* "")

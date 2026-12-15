@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/)
 
 ## [Unreleased]
 
+## [43.9] - 2026-12-15
+
 ### Changed
 
 - `read` and `lineread` now accumulate input without copying the entire
@@ -860,7 +862,8 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/)
 - y-or-n? fixed
 - compiler warnings suppressed in CLisp
 
-[Unreleased]: https://github.com/Shen-Language/shen-sources/compare/shen-43.8...HEAD
+[Unreleased]: https://github.com/Shen-Language/shen-sources/compare/shen-43.9...HEAD
+[43.9]: https://github.com/Shen-Language/shen-sources/compare/shen-43.8...shen-43.9
 [43.8]: https://github.com/Shen-Language/shen-sources/compare/shen-43.7...shen-43.8
 [43.7]: https://github.com/Shen-Language/shen-sources/compare/shen-43.6...shen-43.7
 [43.6]: https://github.com/Shen-Language/shen-sources/compare/shen-43.5...shen-43.6
