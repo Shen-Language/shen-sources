@@ -48,10 +48,10 @@
   Cn -> Cn)
 
 (define proc-nl
- "" -> ""
- (@s "~%" Ss) -> (cn (n->string 10) (proc-nl Ss))
- (@s S Ss) -> (cn S (proc-nl Ss))
- _ -> (simple-error "implementation error in shen.proc-nl"))
+  "" -> ""
+  (@s "~%" Ss) -> (cn (n->string 10) (proc-nl Ss))
+  (@s S Ss) -> (cn S (proc-nl Ss))
+  _ -> (simple-error "implementation error in shen.proc-nl"))
 
 (define mkstr-r
   String [] -> String
@@ -128,11 +128,11 @@
   _ _ _ 0 -> "... etc"
   V N Mode Max -> (let Item (trap-error (<-address V N) (/. E out-of-bounds))
                        Next (trap-error (<-address V (+ N 1)) (/. E out-of-bounds))
-                    (cases (= Item out-of-bounds) ""
-                           (= Next out-of-bounds) (arg->str Item Mode)
-                           true (@s (arg->str Item Mode)
-                                    " "
-                                    (iter-vector V (+ N 1) Mode (- Max 1))))))
+                       (cases (= Item out-of-bounds) ""
+                              (= Next out-of-bounds) (arg->str Item Mode)
+                              true (@s (arg->str Item Mode)
+                                       " "
+                                       (iter-vector V (+ N 1) Mode (- Max 1))))))
 
 (define atom->str
   At -> (trap-error (str At) (/. E (funexstring))))

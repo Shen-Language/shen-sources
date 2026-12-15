@@ -1,4 +1,4 @@
-\\           Copyright (c) 2010-2019, Mark Tarver
+\\           Copyright (c) 2010-2024, Mark Tarver
 
 \\                  All rights reserved.
 
@@ -57,7 +57,7 @@
   [get X Pointer]             -> [get X Pointer [value *property-vector*]]
   [unput X Pointer]           -> [unput X Pointer [value *property-vector*]]
   [@c X]                      -> (rcons_form X)
-  [@ch [X Colon A]]           -> (cons-form-respect-modes [- [X Colon [+ A]]]) where (= Colon (intern ":"))
+  [@ch [X Colon A]]           -> (cons-form-respect-modes [- [X Colon [+ A]]])   where (= Colon (intern ":"))
   [@ch X]                     -> (cons-form-respect-modes X)
   [F W X Y | Z]               -> [F W (process-assoc [F X Y | Z])]
                                    where (element? F [@p @v append and or + * do])
@@ -76,9 +76,9 @@
 
 (define process-def
   F Rest -> (let Default [(protect X) -> (protect X)]
-                 Def (eval [define F | (append Rest Default)])
-                 Record (record-macro F (fn F))
-              F))
+                 Def     (eval [define F | (append Rest Default)])
+                 Record  (record-macro F (fn F))
+                 F))
 
 (define process-let
   [let W X Y Z | Rest] -> [let W X (process-let [let Y Z | Rest])]
@@ -87,16 +87,16 @@
 (define process-@s
   [@s W X Y | Z] -> [@s W (process-@s [@s X Y | Z])]
   [@s X Y] -> (let E (explode X)
-                (if (> (length E) 1)
-                    (process-@s [@s | (append E [Y])])
-                    [@s X Y]))   where (string? X)
+                     (if (> (length E) 1)
+                         (process-@s [@s | (append E [Y])])
+                         [@s X Y]))   where (string? X)
   X -> X)
 
 (define process-datatype
   F Rules
-   -> (let D (intern-type F)
-           Compile (compile (/. X (<datatype> X)) [D | Rules])
-        D))
+  -> (let D (intern-type F)
+          Compile (compile (/. X (<datatype> X)) [D | Rules])
+          D))
 
 (define intern-type
   F -> (intern (cn (str F) "#type")))
@@ -133,16 +133,16 @@
   X -> X)
 
 (define process-time
-   Process          -> [let (protect Start)    [get-time run]
-                            (protect Result)  Process
-                            (protect Finish)  [get-time run]
-                            (protect Time)    [- (protect Finish) (protect Start)]
-                            (protect Message) [pr [cn "c#10;run time: "
-                                                       [cn [str (protect Time)]
-                                                           " secsc#10;"]]
-                                                   [stoutput]]
-                         (protect Result)]
-    X -> X)
+  Process          -> [let (protect Start)    [get-time run]
+                           (protect Result)  Process
+                           (protect Finish)  [get-time run]
+                           (protect Time)    [- (protect Finish) (protect Start)]
+                           (protect Message) [pr [cn "c#10;run time: "
+                                                      [cn [str (protect Time)]
+                                                          " secsc#10;"]]
+                                                  [stoutput]]
+                           (protect Result)]
+  X -> X)
 
 (define process-assoc
   [F W X Y | Z] -> [F W (process-assoc [F X Y | Z])]
@@ -156,7 +156,7 @@
   (@s S Ss) -> (let ASCII (string->n S)
                     ASCII-32 (- ASCII 32)
                     Upper (if (and (>= ASCII 97) (<= ASCII 122)) (n->string ASCII-32) S)
-                 (@s Upper (mu-h Ss))))
+                    (@s Upper (mu-h Ss))))
 
 (define record-macro
   F Lambda -> (set *macros* (update-assoc F Lambda (value *macros*))))
@@ -184,7 +184,7 @@
                    K (gensym (protect K))
                    C (gensym (protect C))
                    Lambda [lambda B [lambda L [lambda K [lambda C (continue Received CLiterals B L K C)]]]]
-                [Lambda Bindings Lock Key Continuation]))
+                   [Lambda Bindings Lock Key Continuation]))
 
 (define received
   [receive X] -> [X]
@@ -195,7 +195,7 @@
   -> (let Vector (absvector (value *prolog-memory*))
           PrintNamed (address-> Vector 0 print-prolog-vector)
           Ticketed (address-> Vector 1 2)
-       Ticketed))
+          Ticketed))
 
 (define receive
   X -> X)

@@ -45,16 +45,16 @@
   <formula>           := [[] <formula>];)
 
 (defcc <ass>
-   <formula> <iscomma> <ass> := [<formula> | <ass>];
-   <formula>         := [<formula>];
-   <e> := [];)
+  <formula> <iscomma> <ass> := [<formula> | <ass>];
+  <formula>         := [<formula>];
+  <e> := [];)
 
 (defcc <iscomma>
   X := skip  where (= X (intern ","));)
 
 (defcc <formula>
-   <expr> <iscolon> <type> := [(curry <expr>) (intern ":") (rectify-type <type>)];
-   <expr>          := <expr>;)
+  <expr> <iscolon> <type> := [(curry <expr>) (intern ":") (rectify-type <type>)];
+  <expr>          := <expr>;)
 
 (defcc <iscolon>
   X := skip   where (= X (intern ":"));)
@@ -67,7 +67,7 @@
   if P    := [if P];
   let X Y := [let X Y];
   ctxt X  := [ctxt X] where (variable? X);
-  sqts X  := [sqts X] where (variable? X);)
+  sqts X  := [sqts X]  where (variable? X);)
 
 (define lr-rule
   Side Sequents [[] C] -> (let P (gensym (protect P))
@@ -90,7 +90,7 @@
   X -> (or (element? X [>> (intern ";") (intern ",") (intern ":") <--]) (sng? X) (dbl? X)))
 
 (defcc <type>
-   <expr> := <expr>;)
+  <expr> := <expr>;)
 
 (defcc <dbl>
   X := X	where (dbl? X);)
@@ -133,11 +133,12 @@
   X -> [@c X])
 
 (define rule->body
+
   Active Assumptions S Ps []       -> (side-conditions->goals [] Active Assumptions S Ps)
   Active Assumptions S [] [A]      -> (let Passive (passive-variables A Active)
                                            NoBystanders (remove-bystanders Active A)
                                            [(specialise-member A Assumptions NoBystanders Passive)
-                                            | (side-conditions->goals [] Active Assumptions S [])])
+                                             | (side-conditions->goals [] Active Assumptions S [])])
   Active Assumptions S Ps [A | As] -> (let Out     (gensym (protect NewAssumptions))
                                            Passive (passive-variables A Active)
                                            NoBystanders (remove-bystanders Active A)
@@ -145,55 +146,55 @@
                                              | (rule->body (append Active Passive) Out S Ps As)]))
 
 (define specialise-member
-   A Assumptions NoBystanders Passive -> (let F            (gensym member)
-                                              Clause       (member-clause F A NoBystanders Passive)
-                                              [F Assumptions | (append NoBystanders Passive)]))
+  A Assumptions NoBystanders Passive -> (let F            (gensym member)
+                                             Clause       (member-clause F A NoBystanders Passive)
+                                             [F Assumptions | (append NoBystanders Passive)]))
 
 (define remove-bystanders
   [] _ -> []
-  [V | Vs] A -> [V | (remove-bystanders Vs A)] where (occurs-check? V A)
+  [V | Vs] A -> [V | (remove-bystanders Vs A)]  where (occurs-check? V A)
   [V | Vs] A -> (remove-bystanders Vs A))
 
 (define member-clause
- F A Active Passive -> (let NVars  (nvars (length Passive))
-                            Base   (append [[- [cons (macro-@ch A) _]]] Active NVars [<--] (passive-bind Passive NVars) [(intern ";")])
-                            Ind    (let Hyps (gensym (protect Hypotheses))
-                                        Vars (append Active Passive)
-                                        Head (append [[- [cons _ Hyps]]] Vars)
-                                        Body [[F Hyps | Vars]]
-                                        (append Head [<--] Body [(intern ";")]))
-                            Prolog [defprolog F | (append Base Ind)]
-                            (eval Prolog)))
+  F A Active Passive -> (let NVars  (nvars (length Passive))
+                             Base   (append [[- [cons (macro-@ch A) _]]] Active NVars [<--] (passive-bind Passive NVars) [(intern ";")])
+                             Ind    (let Hyps (gensym (protect Hypotheses))
+                                         Vars (append Active Passive)
+                                         Head (append [[- [cons _ Hyps]]] Vars)
+                                         Body [[F Hyps | Vars]]
+                                         (append Head [<--] Body [(intern ";")]))
+                             Prolog [defprolog F | (append Base Ind)]
+                             (eval Prolog)))
 
 (define nvars
-   0 -> []
-   N -> [(gensym (protect NewV)) | (nvars (- N 1))])
+  0 -> []
+  N -> [(gensym (protect NewV)) | (nvars (- N 1))])
 
 (define passive-bind
   [] [] -> []
   [Pass | Passive] [NVar | NVars] -> [[bind NVar Pass] | (passive-bind Passive NVars)])
 
 (define specialise-consume
-   A Assumptions NoBystanders Passive Out
-   -> (let F      (gensym consume)
-           Clause (consume-clause F A NoBystanders Passive Out)
-           [F Assumptions Out | (append NoBystanders Passive)]))
+  A Assumptions NoBystanders Passive Out
+  -> (let F      (gensym consume)
+          Clause (consume-clause F A NoBystanders Passive Out)
+          [F Assumptions Out | (append NoBystanders Passive)]))
 
 (define consume-clause
- F A Active Passive Out -> (let NVars  (nvars (length Passive))
-                                V      (gensym (protect Assumption))
-                                Base   [[- [cons (macro-@ch A) V]] Out
-                                          | (append Active NVars  [<--]
-                                                    (passive-bind Passive NVars)
-                                                    [[bind Out V] (intern ";")])]
-                                Ind    (let Hyps (gensym (protect Hypotheses))
-                                            Vars (append Active Passive)
-                                            BV   (gensym (protect Assumptions))
-                                            Head [[- [cons V Hyps]] [cons BV Out] | Vars]
-                                            Body [[bind BV V] [F Hyps Out | Vars]]
-                                            (append Head [<--] Body [(intern ";")]))
-                                Prolog [defprolog F | (append Base Ind)]
-                                (eval Prolog)))
+  F A Active Passive Out -> (let NVars  (nvars (length Passive))
+                                 V      (gensym (protect Assumption))
+                                 Base   [[- [cons (macro-@ch A) V]] Out
+                                           | (append Active NVars  [<--]
+                                                     (passive-bind Passive NVars)
+                                                     [[bind Out V] (intern ";")])]
+                                 Ind    (let Hyps (gensym (protect Hypotheses))
+                                             Vars (append Active Passive)
+                                             BV   (gensym (protect Assumptions))
+                                             Head [[- [cons V Hyps]] [cons BV Out] | Vars]
+                                             Body [[bind BV V] [F Hyps Out | Vars]]
+                                             (append Head [<--] Body [(intern ";")]))
+                                 Prolog [defprolog F | (append Base Ind)]
+                                 (eval Prolog)))
 
 (define passive-variables
   A Active -> (difference (extract-vars A) Active))
@@ -204,11 +205,11 @@
   CtxtVs Active Assumptions [[let X Y] | S]    Ps -> (if (element? X Active)
                                                          [[is! X Y] | (side-conditions->goals CtxtVs Active Assumptions S Ps)]
                                                          [[bind X Y] | (side-conditions->goals CtxtVs [X | Active] Assumptions S Ps)])
-  CtxtVs Active Assumptions [[ctxt Ctxt] | S]  Ps -> (if (element? Ctxt Active)
+  CtxtVs Active Assumptions [[ctxt Ctxt] | S] Ps  -> (if (element? Ctxt Active)
                                                          (side-conditions->goals [Ctxt | CtxtVs] Active Assumptions S Ps)
                                                          [[bind Ctxt Assumptions]
                                                            | (side-conditions->goals [Ctxt | CtxtVs] [Ctxt | Active] Ctxt S Ps)])
-  CtxtVs Active Assumptions [[sqts _] | S] Ps -> (side-conditions->goals CtxtVs Active Assumptions S Ps))
+  CtxtVs Active Assumptions [[sqts _] | S] Ps     -> (side-conditions->goals CtxtVs Active Assumptions S Ps))
 
 (define premises->goals
   _ _ [] -> [(intern ";")]
@@ -219,15 +220,15 @@
 
 (define construct-context
   _ [] Assumptions            -> Assumptions
-  CtxtVs [Ctxt] _             -> Ctxt where (element? Ctxt CtxtVs)
+  CtxtVs [Ctxt] _             -> Ctxt       where (element? Ctxt CtxtVs)
   CtxtVs [A | As] Assumptions -> [cons (macro-@c A) (construct-context CtxtVs As Assumptions)])
 
 (define preclude
-   Types -> (let InternTypes (map (/. X (intern-type X)) Types)
-                 Datatypes   (value *datatypes*)
-                 Remove      (remove-datatypes InternTypes Datatypes)
-                 NewDatatypes (set *datatypes* Remove)
-                 (show-datatypes NewDatatypes)))
+  Types -> (let InternTypes (map (/. X (intern-type X)) Types)
+                Datatypes   (value *datatypes*)
+                Remove      (remove-datatypes InternTypes Datatypes)
+                NewDatatypes (set *datatypes* Remove)
+                (show-datatypes NewDatatypes)))
 
 (define remove-datatypes
   [] Datatypes       -> Datatypes

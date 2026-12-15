@@ -30,8 +30,8 @@
   F Def -> (compile (/. X (<define> X)) [F | Def]))
 
 (defcc <define>
- <name> { <signature> } <rules> := (shendef->kldef-h <name> <rules>);
- <name> <rules> := (shendef->kldef-h <name> <rules>);)
+  <name> { <signature> } <rules> := (shendef->kldef-h <name> <rules>);
+  <name> <rules> := (shendef->kldef-h <name> <rules>);)
 
 (define shendef->kldef-h
   F Rules -> (let Ps (map (/. X (fst X)) Rules)
@@ -54,7 +54,7 @@
 
 (defcc <signature>
   X <signature> := [X | <signature>]  where (not (element? X [{ }]));
- <e> := [];)
+  <e> := [];)
 
 (defcc <rules>
   <rule> <rules> := [(linearise <rule>) | <rules>];
@@ -62,7 +62,7 @@
 
 (define linearise
   (@p Ps A) -> (linearise-h Ps Ps [] A)
-   _ -> (simple-error "implementation error in shen.linearise"))
+  _ -> (simple-error "implementation error in shen.linearise"))
 
 (define linearise-h
   [] Ps _ A -> (@p Ps A)
@@ -184,14 +184,13 @@
   V Bound -> (and (variable? V) (not (element? V Bound))))
 
 (define record-kl
-  F KL -> (do (set *userdefs* (adjoin F (value *userdefs*)))
-              (put F source KL)))
+  F KL -> (do (set *userdefs* (adjoin F (value *userdefs*))) (put F source KL)))
 
 (define compile-to-kl
   F Rules Arity -> (let Parameters (parameters Arity)
                         Body (scan-body F (kl-body Rules Parameters))
                         Defun [defun F Parameters (cond-form Body)]
-                     Defun))
+                        Defun))
 
 (define parameters
   0 -> []
@@ -253,22 +252,21 @@
   X -> X)
 
 (define kl-body
-   Rules Parameters -> (map (/. R (triple-stack [] (fst R) Parameters
-                                                (alpha-convert (snd R))))
-                            Rules))
+  Rules Parameters -> (map (/. R (triple-stack [] (fst R) Parameters (alpha-convert (snd R)))) Rules))
 
 (define triple-stack
   Test [] [] [where P Continue] -> (triple-stack [P | Test] [] [] Continue)
   Test [] [] Continue -> [(rectify-test (reverse Test)) Continue]
   Test [Si | S] [Ti | T] Continue -> (triple-stack Test S T (beta Si Ti Continue))
                                                           where (variable? Si)
-  Test [Si | S] [Ti | T] Continue -> (custom-pattern-triple-stack Test (custom-pattern-body Si) S Ti T Continue)
-                                                          where (custom-pattern? Si)
+  Test [Si | S] [Ti | T] Continue ->
+    (custom-pattern-triple-stack Test (custom-pattern-body Si) S Ti T Continue)
+    where (custom-pattern? Si)
   Test [[C Sa Sb] | S] [Ti | T] Continue -> (triple-stack [[(op-test C) Ti] | Test]
                                                           [Sa Sb | S]
                                                           [[(op1 C) Ti] [(op2 C) Ti] | T]
                                                           (beta [C Sa Sb] Ti Continue))
-                                                          where (constructor? C)
+    where (constructor? C)
   Test [Si | S] [Ti | T] Continue -> (triple-stack [[= Si Ti] | Test] S T Continue)
   _ _ _ _ -> (simple-error "implementation error in shen.triple-stack"))
 
@@ -341,21 +339,21 @@
 
 (define factor-recognisors
   [[true R] | _]         -> R
-  [[[and P Q] R] | Body] -> (let Pivot        (pivot-on P [[[and P Q] R] | Body] [])
-                                 Before       (fst Pivot)
-                              (if (bad-pivot? Before)
-                                  (append [if] (recursively-factor-selectors [and P Q] R) [(factor-recognisors Body)])
-                                  (let After  (snd Pivot)
-                                       Else   (factor-recognisors After)
-                                       Go     (gensym (protect GoTo))
-                                       Then   (reverse [[true [thaw Go]] | Before])
-                                       Code   [let Go [freeze Else]
-                                                [if P
-                                                   (factor-selectors P (factor-recognisors Then))
-                                                   [thaw Go]]]
-                                    (remove-indirection Code))))
+  [[[and P Q] R] | Body] -> (let Pivot         (pivot-on P [[[and P Q] R] | Body] [])
+                                 Before        (fst Pivot)
+                                 (if (bad-pivot? Before)
+                                     (append [if] (recursively-factor-selectors [and P Q] R) [(factor-recognisors Body)])
+                                     (let After         (snd Pivot)
+                                          Else          (factor-recognisors After)
+                                          Go            (gensym (protect GoTo))
+                                          Then          (reverse [[true [thaw Go]] | Before])
+                                          Code          [let Go [freeze Else]
+                                                              [if P
+                                                                 (factor-selectors P (factor-recognisors Then))
+                                                                 [thaw Go]]]
+                                          (remove-indirection Code))))
   [[P R] | Body]         -> [if P R (factor-recognisors Body)]
-  []                    -> [simple-error "condition failure"])
+  [] -> [simple-error "condition failure"])
 
 (define recursively-factor-selectors
   [let X Y P] R -> (restore-local X Y (recursively-factor-selectors P R))
@@ -383,9 +381,9 @@
 
 (define factor-selectors
   [F X] Code -> (let C (op F)
-                  (if (= skip C)
-                      Code
-                      (factor-selectors-h [[(op1 C) X] [(op2 C) X]] Code)))
+                     (if (= skip C)
+                         Code
+                         (factor-selectors-h [[(op1 C) X] [(op2 C) X]] Code)))
   _ Code -> Code)
 
 (define op
@@ -400,7 +398,7 @@
   [S | Ss] Code -> (if (> (occurrences S Code) 1)
                        (let A (gensym (protect Select))
                          [let A S
-                           (factor-selectors-h Ss (subst A S Code))])
+                             (factor-selectors-h Ss (subst A S Code))])
                        (factor-selectors-h Ss Code)))
 
 )

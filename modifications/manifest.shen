@@ -1,0 +1,16 @@
+(features
+  "kernel-settings"
+  "dictionaries"
+  "lambda-tables"
+  "demodulation"
+  "programmable-patterns"
+  "streams"
+  "source-forms"
+  "system-interface"
+  "type-failure-hook"
+  "type-checker-optimizations"
+  "signatures"
+  "portability"
+  "repl"
+  "linear-traversals"
+  "compiler-fixes")

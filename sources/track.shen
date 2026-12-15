@@ -21,21 +21,21 @@
 
 (define track-function
   [defun F Params Body]
-   -> (let KL [defun F Params (insert-tracking-code F Params Body)]
-           Ob (eval-kl KL)
-           Tr (set *tracking* (adjoin F (value *tracking*)))
-        F)
-   _ -> (simple-error "implementation error in shen.track-function")        )
+  -> (let KL [defun F Params (insert-tracking-code F Params Body)]
+          Ob (eval-kl KL)
+          Tr (set *tracking* (adjoin F (value *tracking*)))
+          F)
+  _ -> (simple-error "implementation error in shen.track-function")        )
 
 (define insert-tracking-code
   F Params Body -> [do [set *call* [+ [value *call*] 1]]
                        [do [input-track [value *call*] F (cons-form (prolog-track Body Params))]
                            [do [terpri-or-read-char]
-                        [let (protect Result) Body
-                             [do [output-track [value *call*] F (protect Result)]
-                                 [do [set *call* [- [value *call*] 1]]
-                                     [do [terpri-or-read-char]
-                                         (protect Result)]]]]]]])
+                             [let (protect Result) Body
+                                  [do [output-track [value *call*] F (protect Result)]
+                                      [do [set *call* [- [value *call*] 1]]
+                                          [do [terpri-or-read-char]
+                                              (protect Result)]]]]]]])
 
 (define prolog-track
   Body Params -> Params   where (= (occurrences incinfs Body) 0)
@@ -57,7 +57,7 @@
   _ -> (error "step expects a + or a -.~%"))
 
 (define step?
-   -> (value *step*))
+  -> (value *step*))
 
 (define spy
   + -> (do (set *watching* true) (set *spy* true))
@@ -65,7 +65,7 @@
   _ -> (error "spy expects a + or a -.~%"))
 
 (define spy?
-   -> (value *spy*))
+  -> (value *spy*))
 
 (define terpri-or-read-char
   -> (if (value *step*)
@@ -87,8 +87,8 @@
   _ -> (simple-error "implementation error in shen.recursively-print"))
 
 (define spaces
- 0 -> ""
- N -> (cn " " (spaces (- N 1))))
+  0 -> ""
+  N -> (cn " " (spaces (- N 1))))
 
 (define output-track
   N F Result -> (output "~%~A<~A> Output from ~A ~%~A==> ~S" (spaces N) N F (spaces N) Result))
@@ -118,7 +118,7 @@
           Def [defun G Params (subst G F Code)]
           CompileProfile (eval-kl Profile)
           CompileG (eval-kl Def)
-       F)
+          F)
   _ -> (error "Cannot profile.~%"))
 
 (define unprofile
@@ -137,9 +137,9 @@
                               (protect Result)]]]])
 
 (define profile-results
-   F -> (let Results (get-profile F)
-             Initialise (put-profile F 0)
-          (@p F Results)))
+  F -> (let Results (get-profile F)
+            Initialise (put-profile F 0)
+            (@p F Results)))
 
 (define get-profile
   F -> (trap-error (get F profile) (/. E 0)))

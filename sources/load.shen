@@ -5,10 +5,10 @@
 (package shen []
 
 (define load
-   File     -> (let TC?   (value *tc*)
-                    Load  (time (load-help TC? (read-file File)))
-                    Infs  (if TC? (output "~%typechecked in ~A inferences~%" (inferences)) skip)
-                 loaded))
+  File     -> (let TC?   (value *tc*)
+                   Load  (time (load-help TC? (read-file File)))
+                   Infs  (if TC? (output "~%typechecked in ~A inferences~%" (inferences)) skip)
+                   loaded))
 
 (define load-help
   false Code -> (eval-and-print Code)
@@ -18,7 +18,7 @@
   X -> (for-each (/. Y (output "~S~%" (eval-kl (shen->kl Y)))) X))
 
 (define check-eval-and-print
-  X -> (let Table (mapcan (/. Y (typetable Y)) X)
+  X -> (let Table  (mapcan (/. Y (typetable Y)) X)
             Assume (trap-error (assumetypes Table) (/. E (unwind-types E Table)))
             (trap-error (work-through X)
                         (/. E (unwind-types E Table)))))
@@ -58,7 +58,6 @@
   [X | Y] -> (map (/. Z (pretty-type Z)) [X | Y])
   A -> A)
 
-
 (define type-error
   -> (error "type error~%"))
 
@@ -71,9 +70,9 @@
                KLFile))
 
 (define partial
-   [f-error F] -> [simple-error (cn "partial function " (str F))]
-   [X | Y] -> (map (/. Z (partial Z)) [X | Y])
-   X -> X)
+  [f-error F] -> [simple-error (cn "partial function " (str F))]
+  [X | Y] -> (map (/. Z (partial Z)) [X | Y])
+  X -> X)
 
 (define write-kl
   [] Open -> (close Open)
@@ -82,8 +81,8 @@
   [_ | KLs] Open -> (write-kl KLs Open))
 
 (define write-kl-h
- [defun fail [] _] Open -> (pr "(defun fail () shen.fail!)" Open)
- KL Open -> (pr (make-string "~R~%~%" KL) Open))
+  [defun fail [] _] Open -> (pr "(defun fail () shen.fail!)" Open)
+  KL Open -> (pr (make-string "~R~%~%" KL) Open))
 
 (define klfile
   "" -> ".kl"

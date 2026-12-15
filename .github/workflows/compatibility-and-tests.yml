@@ -11,6 +11,32 @@ permissions:
   contents: read
 
 jobs:
+  composition:
+    name: Verify kernel composition
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out kernel and original sources
+        uses: actions/checkout@v4
+        with:
+          submodules: true
+          persist-credentials: false
+
+      - name: Verify committed sources and test regeneration
+        env:
+          COMPOSE_VERSION: '0.2.0'
+          COMPOSE_SHA256: 65167d7a3ba723cf5313428c0a5fc0eb56874f29dd0af04c89fee68898d249af
+        run: |
+          set -euo pipefail
+          asset="shen-compose-${COMPOSE_VERSION}-linux-x86_64-static"
+          url="https://github.com/tizoc/shen-compose/releases/download/v${COMPOSE_VERSION}"
+          tools=$(mktemp -d "$RUNNER_TEMP/shen-compose.XXXXXXXX")
+          curl --fail --silent --show-error --location --retry 3 \
+            "$url/$asset.tar.gz" -o "$tools/$asset.tar.gz"
+          printf '%s  %s\n' "$COMPOSE_SHA256" "$tools/$asset.tar.gz" | sha256sum --check -
+          tar -xzf "$tools/$asset.tar.gz" -C "$tools" "$asset/shen-compose"
+          make Compose="$tools/$asset/shen-compose" list-modifications test-composition
+
   compatibility:
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -84,7 +110,7 @@ jobs:
 
       - name: Chez cache
         id: chez-cache
-        uses: actions/cache@v3
+        uses: actions/cache@v4
         with:
           path: _compat/shen-scheme/_build/chez
           key: latest-shen-scheme-compat-chez-${{ runner.os }}-${{ steps.latest.outputs.tag }}-${{ steps.chez.outputs.version }}

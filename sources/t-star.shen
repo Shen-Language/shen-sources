@@ -19,8 +19,8 @@
 (defprolog toplevel-forms
   (- [define F | X]) A  <-- (when (type-theory-enabled?)) ! (signal-def (value *spy*) F) (t* [define F | X] A);
   X A                   <-- (system-S [X (intern ":") A] []);
-  X A                   <-- (when (watch-again)) (system-S [X (intern ":") A] []);
-  X _                   <-- (expression-failed X);)
+  X A <-- (when (watch-again)) (system-S [X (intern ":") A] []);
+  X _ <-- (expression-failed X);)
 
 (define expression-failed
   X _ _ _ _ -> (do (report-failure [expression-failed X]) false))
@@ -68,12 +68,12 @@
 
 (define show
   P Hyps Bindings _ _ _
-   -> (do (line)
-          (show-p (deref P Bindings))
-          (nl 2)
-          (show-assumptions (deref Hyps Bindings) 1)
-          (pause-for-user)
-          false))
+  -> (do (line)
+         (show-p (deref P Bindings))
+         (nl 2)
+         (show-assumptions (deref Hyps Bindings) 1)
+         (pause-for-user)
+         false))
 
 (define line
   -> (let Infs (inferences)
@@ -100,20 +100,20 @@
   _ _ -> (simple-error "implementation error in shen.show-assumptions"))
 
 (define pause-for-user
-   -> (let Byte (read-byte (stinput))
-             (if (= Byte 94)
-                 (error "input aborted~%")
-                 (nl))))
+  -> (let Byte (read-byte (stinput))
+            (if (= Byte 94)
+                (error "input aborted~%")
+                (nl))))
 
 \\ Spying shows the goal; otherwise the type failure hook receives it, with
 \\ the term as the checker holds it, to compare by identity.
 (define watch
   X A Hyps Bindings Lock Key Continuation
-   -> (if (value *spy*)
-          (show [X (intern ":") A] Hyps Bindings Lock Key Continuation)
-          (do ((value *type-failure-hook*)
-                [goal (lazyderef X Bindings) (deref A Bindings) (deref Hyps Bindings) Continuation])
-              false)))
+  -> (if (value *spy*)
+         (show [X (intern ":") A] Hyps Bindings Lock Key Continuation)
+         (do ((value *type-failure-hook*)
+               [goal (lazyderef X Bindings) (deref A Bindings) (deref Hyps Bindings) Continuation])
+             false)))
 
 (define type-theory-enabled?
   -> (value *shen-type-theory-enabled?*))
@@ -137,27 +137,27 @@
   (- [@v X Y]) [vector A] Hyp     <-- (system-S-h X A Hyp) (system-S-h Y [vector A] Hyp);
   (- [@s X Y]) string Hyp         <-- (system-S-h X string Hyp) (system-S-h Y string Hyp);
   (- [lambda X Y]) [A --> B] Hyp  <-- (bind New (freshterm (1 X)))
-                                         (bind Z (beta (1 X) New Y))
-                                         (system-S-h Z B [[New (intern ":") A] | Hyp]);
+                                      (bind Z (beta (1 X) New Y))
+                                      (system-S-h Z B [[New (intern ":") A] | Hyp]);
   (- [let X Y Z]) A Hyp           <-- (system-S-h Y B Hyp)
                                       (bind New (freshterm (1 X)))
                                       (bind W (beta (1 X) (1 New) (1 Z)))
                                       (system-S-h W A [[New (intern ":") B] | Hyp]);
   (- [open File D]) [stream D] Hyp <-- (when (element? (1 D) [in out]))
                                        (system-S-h File string Hyp);
-  (- [type X A]) B Hyp            <-- !  (is! (rectify-type A) B)
-                                         (system-S-h X B Hyp);
+  (- [type X A]) B Hyp            <-- ! (is! (rectify-type A) B)
+                                        (system-S-h X B Hyp);
   (- [input-h+ A Stream]) B Hyp   <-- (is B (rectify-type (rdecons A)))
                                       (system-S-h Stream [stream in] Hyp);
-  (- [set Var Val]) A Hyp         <--  (system-S-h Var symbol Hyp)
-                                       (system-S-h [value Var] A Hyp)
-                                         (system-S-h Val A Hyp);
+  (- [set Var Val]) A Hyp         <-- (system-S-h Var symbol Hyp)
+                                      (system-S-h [value Var] A Hyp)
+                                      (system-S-h Val A Hyp);
   X A Hyp                         <-- (l-rules Hyp Normalised false) ! (system-S-h X A Normalised);
   X A Hyp                         <-- (search-user-datatypes [X (intern ":") A] Hyp (value *datatypes*));)
 
 (define rdecons
   [cons X Y] -> [(rdecons X) | (rdecons Y)]
-  [X | Y] -> [(rdecons X) | (rdecons Y)]
+  [X | Y]    -> [(rdecons X) | (rdecons Y)]
   X -> X)
 
 (defprolog primitive
@@ -178,8 +178,8 @@
                           Bindings Lock Key Continuation)))
 
 (defprolog by-hypothesis-h
- X A (- [[Y Colon B] | _]) <-- (when (= Colon (intern ":"))) (when (= (0 X) Y)) (is! A B);
- X A (- [_ | Hyp])         <-- (by-hypothesis-h X A Hyp);)
+  X A (- [[Y Colon B] | _]) <-- (when (= Colon (intern ":"))) (when (= (0 X) Y)) (is! A B);
+  X A (- [_ | Hyp])         <-- (by-hypothesis-h X A Hyp);)
 
 (defprolog lookupsig
   X A <-- (sigf (assoc (0 X) (value *sigf*)) A);)
@@ -209,21 +209,21 @@
                                   Datatypes Bindings Lock Key Continuation)))
 
 (defprolog search-user-datatypes-h
-   P Hyp (- [[_ | Fn] | _]) <-- (call (Fn (0 P) (0 Hyp)));
-   P Hyp (- [_ | Ds]) <-- (search-user-datatypes-h P Hyp Ds);)
+  P Hyp (- [[_ | Fn] | _]) <-- (call (Fn (0 P) (0 Hyp)));
+  P Hyp (- [_ | Ds]) <-- (search-user-datatypes-h P Hyp Ds);)
 
 (defprolog l-rules
   (- []) Normalised (- true) <-- ! (bind Normalised []);
   (- [[[cons X Y] Colon [list A]] | Hyp]) Normalised _
-	<-- (when (= Colon (intern ":"))) ! (l-rules [[X Colon A] [Y Colon [list A]] | Hyp] Normalised true);
+        <-- (when (= Colon (intern ":"))) ! (l-rules [[X Colon A] [Y Colon [list A]] | Hyp] Normalised true);
   (- [[[@p X Y] Colon [A * B]] | Hyp]) Normalised _
-	<-- (when (= Colon (intern ":"))) ! (l-rules [[X Colon A] [Y Colon B] | Hyp] Normalised true);
+        <-- (when (= Colon (intern ":"))) ! (l-rules [[X Colon A] [Y Colon B] | Hyp] Normalised true);
   (- [[[@s X Y] Colon string] | Hyp]) Normalised _
-	<-- (when (= Colon (intern ":"))) ! (l-rules [[X Colon string] [Y Colon string] | Hyp] Normalised true);
+        <-- (when (= Colon (intern ":"))) ! (l-rules [[X Colon string] [Y Colon string] | Hyp] Normalised true);
   (- [[[@v X Y] Colon [vector A]] | Hyp]) Normalised _
-	<-- (when (= Colon (intern ":"))) ! (l-rules [[X Colon A] [Y Colon [vector A]] | Hyp] Normalised true);
+        <-- (when (= Colon (intern ":"))) ! (l-rules [[X Colon A] [Y Colon [vector A]] | Hyp] Normalised true);
   (- [P | Hyp]) [Q | Normalised] Flag?
-	<-- (bind Q P) (l-rules Hyp Normalised Flag?);)
+        <-- (bind Q P) (l-rules Hyp Normalised Flag?);)
 
 (defprolog t*
   (- [define F | X]) A <-- !  (bind SigxRules (sigxrules [(0 F) | (0 X)]))
@@ -233,8 +233,11 @@
                               (t*-rules F Rules FreshSig 1)
                               (is Sig A);)
 
+(define sigxrules/original
+  Def -> (compile (/. X (<sig*rules> X)) Def))
+
 (define sigxrules
-  Def -> (let Sig+Rules (compile (/. X (<sig*rules> X)) Def)
+  Def -> (let Sig+Rules (sigxrules/original Def)
          (@p (fst Sig+Rules)
              (map (fn unmark-rule-custom-patterns) (snd Sig+Rules)))))
 
@@ -328,8 +331,7 @@
 
 (defprolog myassume
   (- []) _ [] <--;
-  (- [P | Ps]) (- [A --> B]) [[P Colon A] | Assumptions] <-- (bind Colon (intern ":"))
-                                                             (myassume Ps B Assumptions);)
+  (- [P | Ps]) (- [A --> B]) [[P Colon A] | Assumptions] <-- (bind Colon (intern ":")) (myassume Ps B Assumptions);)
 
 (define freshterms
   [] -> []

@@ -36,7 +36,7 @@
   Dict OldBucket NewBucket -> (let Diff (- (length NewBucket)
                                            (length OldBucket))
                                 (dict-count->
-                                 Dict (+ Diff (dict-count Dict)))))
+                                  Dict (+ Diff (dict-count Dict)))))
 
 \\ Buckets count from 0. The kernel's hash counts from 1 and stays below its limit, so a limit
 \\ one past the capacity reaches them all, but a port's hash may also give 0 or the limit.
