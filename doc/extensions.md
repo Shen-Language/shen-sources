@@ -9,3 +9,6 @@ on how to integrate them.
 
 The experimental [namespaces](extensions/namespaces.md) extension adds prefix
 renaming and scoped externals using [source-form hooks](source-forms.md).
+
+The [source positions](extensions/source-positions.md) extension reads source
+with where each list and atom was, for tools that report on it.

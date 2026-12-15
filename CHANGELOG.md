@@ -13,6 +13,10 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/)
   typecheck, then what failed, before the type error. A tool can use them
   to say where in the source the failure is. Checks that pass cost nothing
   more. See [type failure hook](doc/type-failure-hook.md).
+- Source positions extension: `shen.x.source-positions.read-with-positions`
+  reads source into forms together with where each list and atom was, for
+  tools that report on source. See
+  [source positions](doc/extensions/source-positions.md).
 
 ## [43.7] - 2026-11-19
 
