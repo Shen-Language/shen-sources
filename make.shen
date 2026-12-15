@@ -69,7 +69,8 @@
        "programmable-pattern-matching"
        "expand-dynamic"
        "namespaces"
-       "type-annotations"])
+       "type-annotations"
+       "source-positions"])
     (output "compilation complete.~%")
     done))
 
