@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/)
 
 ## [Unreleased]
 
+### Changed
+
+- Maintainers now use [shen-compose](https://github.com/tizoc/shen-compose)
+  to generate the portable kernel from [Mark Tarver’s original sources](https://github.com/Shen-Language/original-shen-sources)
+  and feature files in `modifications/`. Each feature explains what changes
+  and why. Ports and ordinary builds still use the committed `sources/`
+  directly, without shen-compose or the upstream submodule.
+
 ## [43.8] - 2026-12-15
 
 ### Added
