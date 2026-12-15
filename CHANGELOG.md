@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/)
 
 ## [Unreleased]
 
+## [43.8] - 2026-12-15
+
 ### Added
 
 - `shen.*type-failure-hook*`: set to a function, it receives the goals
@@ -848,7 +850,8 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/)
 - y-or-n? fixed
 - compiler warnings suppressed in CLisp
 
-[Unreleased]: https://github.com/Shen-Language/shen-sources/compare/shen-43.7...HEAD
+[Unreleased]: https://github.com/Shen-Language/shen-sources/compare/shen-43.8...HEAD
+[43.8]: https://github.com/Shen-Language/shen-sources/compare/shen-43.7...shen-43.8
 [43.7]: https://github.com/Shen-Language/shen-sources/compare/shen-43.6...shen-43.7
 [43.6]: https://github.com/Shen-Language/shen-sources/compare/shen-43.5...shen-43.6
 [43.5]: https://github.com/Shen-Language/shen-sources/compare/shen-43.4...shen-43.5

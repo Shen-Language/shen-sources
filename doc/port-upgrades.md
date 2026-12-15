@@ -12,6 +12,8 @@ listed under [Unreleased](#unreleased), as in the changelog.
 
 ## Unreleased
 
+## 43.8
+
 ### Type failure hook
 
 Replace the generated kernel. A rule or an expression that fails to
@@ -22,6 +24,14 @@ tests `shen.*watching*`, which `spy` sets, where it tested `shen.*spy*`, and
 calls `shen.watch`, which shows the goal when spying. Ports that override
 `spy`, `shen.toplevel-forms`, `shen.t*-rule` or `shen.system-S-h` should
 follow. Nothing changes for checks that pass, and no primitive is new.
+
+### Source positions extension
+
+Ports bundling extensions can include the new
+`extension-source-positions.kl`, which reads source with where each list and
+atom was, for tools; see [source positions](extensions/source-positions.md).
+It uses the kernel's reader nonterminals, so a port that overrides
+`shen.<atom>` reads atoms its way there too. Nothing else changes.
 
 ## 43.7
 
