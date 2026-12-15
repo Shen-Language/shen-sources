@@ -1,0 +1,3 @@
+[submodule "pristine"]
+	path = pristine
+	url = https://github.com/Shen-Language/original-shen-sources.git

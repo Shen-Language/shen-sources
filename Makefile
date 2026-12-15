@@ -197,3 +197,37 @@ ifeq ($(OSName),windows)
 else
 	rm -rf shen-scheme
 endif
+
+# Maintainer tools. Ordinary builds only read the committed sources.
+# Look beside the main checkout even when running in a linked worktree.
+LocalCompose = $(abspath $(shell git rev-parse --git-common-dir)/../../shen-compose/build/shen-compose$(BinarySuffix))
+Compose ?= $(if $(wildcard $(LocalCompose)),$(LocalCompose),shen-compose)
+ComposeKernel = "$(Compose)" --config compose.shen --source pristine/Sources
+SourceFiles = $(notdir $(wildcard sources/*))
+UpstreamFiles = $(notdir $(wildcard pristine/Sources/*))
+
+.PHONY: check-pristine verify-sources update-sources list-modifications test-composition
+check-pristine:
+	$(if $(wildcard pristine/.git),,$(error Initialize the pristine submodule first))
+	git diff --exit-code --ignore-submodules=none -- pristine
+
+verify-sources: check-pristine
+	$(ComposeKernel) --check --output sources --inventory $(UpstreamFiles) -- $(SourceFiles)
+
+update-sources: check-pristine
+	$(if $(shell git status --porcelain -- sources),$(error Refusing to overwrite local changes in sources/))
+	$(if $(filter 120000,$(shell git ls-files -s sources)),$(error Unexpected symlink in sources/))
+	$(ComposeKernel) --output sources --inventory $(UpstreamFiles) -- $(SourceFiles)
+
+list-modifications: check-pristine
+	$(ComposeKernel) --list --inventory $(UpstreamFiles) --
+
+test-composition: verify-sources
+	"$(Compose)" --version
+	python3 modifications/test-composition.py "$(MAKE)" "$(Compose)"
+
+.PHONY: preview-sources
+preview-sources: check-pristine
+	$(if $(OUTPUT),,$(error Specify OUTPUT as a new directory))
+	mkdir "$(OUTPUT)"
+	$(ComposeKernel) --output "$(OUTPUT)" --inventory $(UpstreamFiles) --

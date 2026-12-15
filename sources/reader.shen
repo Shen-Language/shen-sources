@@ -9,7 +9,7 @@
                S-exprs  (trap-error (compile (/. X (<s-exprs> X)) Bytelist)
                                     (/. E (reader-error (value *residue*))))
                Process  (process-sexprs S-exprs)
-            Process))
+               Process))
 
 (define reader-error
   Residue -> (error (cn "reader error near here: "
@@ -24,19 +24,19 @@
   -> (value *it*))
 
 (define read-file-as-bytelist
- File -> (let  Stream (open File in)
-               Byte   (read-byte Stream)
-               Bytes  (read-file-as-bytelist-help Stream Byte [])
-               Close  (close Stream)
-           (reverse Bytes)))
+  File -> (let  Stream (open File in)
+                Byte   (read-byte Stream)
+                Bytes  (read-file-as-bytelist-help Stream Byte [])
+                Close  (close Stream)
+                (reverse Bytes)))
 
 (define read-file-as-bytelist-help
   Stream -1 Bytes -> Bytes
   Stream Byte Bytes -> (read-file-as-bytelist-help Stream (read-byte Stream) [Byte | Bytes]))
 
 (define read-file-as-string
-   File -> (let Stream (open File in)
-             (rfas-h Stream (read-byte Stream) "")))
+  File -> (let Stream (open File in)
+              (rfas-h Stream (read-byte Stream) "")))
 
 (define rfas-h
   Stream -1 String -> (do (close Stream) String)
@@ -48,9 +48,9 @@
 (define input-h+
   Type Stream -> (let Mono? (monotype Type)
                       Input (read Stream)
-                   (if (= false (typecheck Input Type))
-                       (error "type error: ~R is not of type ~R~%" Input Type)
-                       (eval-kl Input))))
+                      (if (= false (typecheck Input Type))
+                          (error "type error: ~R is not of type ~R~%" Input Type)
+                          (eval-kl Input))))
 
 (define monotype
   [X | Y] -> (map (/. Z (monotype Z)) [X | Y])
@@ -83,7 +83,7 @@
                 (read-byte Stream)))
 
 (define read-loop
-   _ 94 Bytes Terminate?      -> (error "read aborted")
+  _ 94 Bytes Terminate?      -> (error "read aborted")
   _ -1 Bytes Terminate?       -> (if (empty? Bytes)
                                      (simple-error "error: empty stream")
                                      (process-sexprs (compile (/. X (<s-exprs> X)) Bytes)))
@@ -107,22 +107,22 @@
   Bytes -> (trap-error (compile (/. X (<s-exprs> X)) Bytes) (/. E i-failed!)))
 
 (define nothing-doing?
-   i-failed! -> true
-   [] -> true
-   _ -> false)
+  i-failed! -> true
+  [] -> true
+  _ -> false)
 
 (define record-it
   Bytes -> (set *it* (bytes->string Bytes)))
 
 (define bytes->string
-    [] -> ""
-    [Byte | Bytes] -> (cn (n->string Byte) (bytes->string Bytes)))
+  [] -> ""
+  [Byte | Bytes] -> (cn (n->string Byte) (bytes->string Bytes)))
 
 (define process-sexprs
-   S-exprs -> (let Unpack&Expand (unpackage&macroexpand S-exprs)
-                   FindArities (find-arities Unpack&Expand)
-                   Types (find-types Unpack&Expand)
-                   (map (/. X (process-applications X Types)) Unpack&Expand)))
+  S-exprs -> (let Unpack&Expand (unpackage&macroexpand S-exprs)
+                  FindArities (find-arities Unpack&Expand)
+                  Types (find-types Unpack&Expand)
+                  (map (/. X (process-applications X Types)) Unpack&Expand)))
 
 (define find-types
   [Colon A | X] -> [A | (find-types X)]  where (= Colon (intern ":"))
@@ -137,11 +137,11 @@
 
 (define store-arity
   F N -> (let ArityF (arity F)
-           (cases (= ArityF -1) (execute-store-arity F N)
-                  (= ArityF N)  skip
-                  (sysfunc? F)  (error "~A is a system function~%" F)
-                  true (do (output "changing the arity of ~A may cause errors~%" F)
-                           (execute-store-arity F N)))))
+              (cases (= ArityF -1) (execute-store-arity F N)
+                     (= ArityF N)  skip
+                     (sysfunc? F)  (error "~A is a system function~%" F)
+                     true (do (output "changing the arity of ~A may cause errors~%" F)
+                              (execute-store-arity F N)))))
 
 (define execute-store-arity
   F 0 -> (put F arity 0)
@@ -193,10 +193,10 @@
   X Y -> [X | Y])
 
 (defcc <lsb>
-   91 := skip;)
+  91 := skip;)
 
 (defcc <rsb>
-   93 := skip;)
+  93 := skip;)
 
 (defcc <s-exprs1>
   <s-exprs> := <s-exprs>;)
@@ -248,11 +248,11 @@
   92 := skip;)
 
 (defcc <shortnatters>
-   <shortnatter> <shortnatters> := skip;
-   <e> := skip;)
+  <shortnatter> <shortnatters> := skip;
+  <e> := skip;)
 
 (defcc <shortnatter>
-   Byte := skip   where (not (return? Byte));)
+  Byte := skip   where (not (return? Byte));)
 
 (defcc <returns>
   <return> <returns> := skip;
@@ -292,22 +292,22 @@
   Byte -> (or (lowercase? Byte) (uppercase? Byte) (misc? Byte)))
 
 (define lowercase?
-   Byte -> (and (>= Byte 97) (<= Byte 122)))
+  Byte -> (and (>= Byte 97) (<= Byte 122)))
 
 (define uppercase?
-   Byte -> (and (>= Byte 65) (<= Byte 90)))
+  Byte -> (and (>= Byte 65) (<= Byte 90)))
 
 (define misc?
   Byte -> (element? Byte [61 45 42 47 43 95 63 36 33 64 126
                           46 62 60 38 37 39 35 96]))
 
 (defcc <alphanums>
-   <alphanum> <alphanums> := (cn <alphanum> <alphanums>);
-   <e> := "";)
+  <alphanum> <alphanums> := (cn <alphanum> <alphanums>);
+  <e> := "";)
 
 (defcc <alphanum>
-    <alpha> := <alpha>;
-    <numeral> := <numeral>;)
+  <alpha> := <alpha>;
+  <numeral> := <numeral>;)
 
 (defcc <numeral>
   Byte := (n->string Byte)    where (digit? Byte);)
@@ -326,14 +326,14 @@
   <e> := "";)
 
 (defcc <strc>
-   <control>;
-   <notdbq>;)
+  <control>;
+  <notdbq>;)
 
 (defcc <control>
-   <lowC> <hash> <integer> <semicolon> := (n->string <integer>);)
+  <lowC> <hash> <integer> <semicolon> := (n->string <integer>);)
 
 (defcc <notdbq>
-   Byte := (n->string Byte)	 where (not (= Byte 34));)
+  Byte := (n->string Byte)	 where (not (= Byte 34));)
 
 (defcc <lowC>
   99 := skip;)
@@ -342,11 +342,11 @@
   35 := skip;)
 
 (defcc <number>
-   <minus> <number> := (- 0 <number>);
-   <plus> <number>  := <number>;
-   <e-number>;
-   <float>;
-   <integer>;)
+  <minus> <number> := (- 0 <number>);
+  <plus> <number>  := <number>;
+  <e-number>;
+  <float>;
+  <integer>;)
 
 (defcc <minus>
   45 := skip;)
@@ -365,7 +365,7 @@
   Byte := (byte->digit Byte)  where (digit? Byte);)
 
 (define byte->digit
-    Byte -> (- Byte 48))
+  Byte -> (- Byte 48))
 
 (define compute-integer
   Digits -> (compute-integer-h (reverse Digits) 0))
@@ -423,8 +423,8 @@
   32 -> true
   13 -> true
   10 -> true
-  9  -> true
-  _  -> false)
+  9 -> true
+  _ -> false)
 
 \* Source containers own their bodies before ordinary macros walk them.
    Expansions are source sequences, processed before arity discovery. *\
@@ -481,12 +481,12 @@
                                          Package (package-symbols (str P) External! S-exprs)
                                          RecordExternal (record-external P External!)
                                          RecordInternal (record-internal P External! S-exprs)
-                                      Package))
+                                         Package))
 
 (define record-internal
   P External! S-exprs -> (let Old (trap-error (get P internal-symbols) (/. E []))
                               New (internal-symbols (str P) External! S-exprs)
-                           (put P internal-symbols (union New Old))))
+                              (put P internal-symbols (union New Old))))
 
 (define internal-symbols
   P External [X | Y] -> (union (internal-symbols P External X) (internal-symbols P External Y))
@@ -495,7 +495,7 @@
 
 (define record-external
   P E* -> (let External (trap-error (get P external-symbols) (/. E []))
-            (put P external-symbols (union E* External))))
+               (put P external-symbols (union E* External))))
 
 (define package-symbols
   P External [S-expr | S-exprs] -> (map (/. X (package-symbols P External X))
@@ -526,7 +526,7 @@
 (define internal-to-P?
   "" (@s "." _)        -> true
   (@s S Ss) (@s S Ss*) -> (internal-to-P? Ss Ss*)
-  _ _                  -> false)
+  _ _                   -> false)
 
 (define process-applications
   X Types -> X  where (element? X Types)
@@ -592,7 +592,7 @@
   _ -> false)
 
 (define shen-call?
-   F -> (and (symbol? F) (internal-to-shen? (str F))))
+  F -> (and (symbol? F) (internal-to-shen? (str F))))
 
 (define application?
   [protect _] -> false
@@ -600,8 +600,8 @@
   F -> (cons? F))
 
 (define undefined-f?
-   F -1 -> (and (lowercase-symbol? F) (not (element? F (external shen))))
-   _ _ -> false)
+  F -1 -> (and (lowercase-symbol? F) (not (element? F (external shen))))
+  _ _ -> false)
 
 (define lowercase-symbol?
   F -> (and (symbol? F) (not (variable? F))))
@@ -621,9 +621,9 @@
         (/. E (error  "fn: ~A is undefined~%" F))))
 
 (define fn-call?
-   [fn F] -> true
-   [function F] -> true
-   _ -> false)
+  [fn F] -> true
+  [function F] -> true
+  _ -> false)
 
 (define fn-call
   [function F] -> (fn-call [fn F])
@@ -649,6 +649,6 @@
                                (output "~A might not like ~A argument~A~%"
                                         F N (if (= N 1) "" "s"))
                                skip)
-                  Verdict))
+                     Verdict))
 
 )

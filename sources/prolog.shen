@@ -1,7 +1,6 @@
 \\           Copyright (c) 2010-2023, Mark Tarver
 \\                 All rights reserved.
 
-
 (package shen []
 
 (define asserta
@@ -27,8 +26,8 @@
   F -> F)
 
 (define terms
-   [_ | Terms] -> Terms
-   _ -> [])
+  [_ | Terms] -> Terms
+  _ -> [])
 
 (define create-skeleton
   F Vars -> [defprolog F | (dynamic-default F Vars)])
@@ -44,14 +43,14 @@
                              New (if (= Where top)
                                      [Entry | Dynamic]
                                      (append Dynamic [Entry]))
-                          (put F dynamic New)))
+                             (put F dynamic New)))
 
 (define newname
   -> (let Names (value *names*)
           G     (if (empty? Names)
                     (gensym g)
                     (do (set *names* (tl Names)) (hd Names)))
-       G))
+          G))
 
 (defprolog call-dynamic
   Vars (- [[G | _] | _])  <-- (callrec G Vars);
@@ -64,12 +63,12 @@
 (define retract
   [H <-- | B] -> (let F (predicate H)
                       Info (get F dynamic)
-                   (put F dynamic (retract-clause [H <-- | B] Info))))
+                      (put F dynamic (retract-clause [H <-- | B] Info))))
 
 (define retract-clause
-   _ [] -> []
-   Clause [[_ G | Clause] | Info] -> (do (set *names* [G | (value *names*)]) Info)
-   Clause [Info | Infos] -> [Info | (retract-clause Clause Infos)])
+  _ [] -> []
+  Clause [[_ G | Clause] | Info] -> (do (set *names* [G | (value *names*)]) Info)
+  Clause [Info | Infos] -> [Info | (retract-clause Clause Infos)])
 
 (define compile-prolog
   F Clauses -> (compile (/. X (<defprolog> X)) [F | Clauses]))
@@ -77,8 +76,7 @@
 (defcc <defprolog>
   F <clauses> := (let Arity      (prolog-arity-check F <clauses>)
                       LeftLinear (map (/. X (linearise-clause X)) <clauses>)
-                   (horn-clause-procedure F LeftLinear));)
-
+                      (horn-clause-procedure F LeftLinear));)
 
 (define prolog-arity-check
   _ [[H B]] -> (length H)
@@ -156,16 +154,16 @@
   X := X  where (semicolon? X);)
 
 (define horn-clause-procedure
-   F Clauses -> (let Bindings (gensym (protect B))
-                     Lock (gensym (protect L))
-                     Key (gensym (protect K))
-                     Continuation (gensym (protect C))
-                     Parameters (prolog-parameters Clauses)
-                     HasCut? (hascut? Clauses)
-                     FBody (prolog-fbody Clauses Parameters Bindings Lock Key Continuation HasCut?)
-                     CutFBody (if HasCut? [let Key [+ Key 1] FBody] FBody)
-                     Shen [define F | (append Parameters [Bindings Lock Key Continuation ->] [CutFBody])]
-                     Shen))
+  F Clauses -> (let Bindings (gensym (protect B))
+                    Lock (gensym (protect L))
+                    Key (gensym (protect K))
+                    Continuation (gensym (protect C))
+                    Parameters (prolog-parameters Clauses)
+                    HasCut? (hascut? Clauses)
+                    FBody (prolog-fbody Clauses Parameters Bindings Lock Key Continuation HasCut?)
+                    CutFBody (if HasCut? [let Key [+ Key 1] FBody] FBody)
+                    Shen [define F | (append Parameters [Bindings Lock Key Continuation ->] [CutFBody])]
+                    Shen))
 
 (define hascut?
   ! -> true
@@ -176,22 +174,22 @@
   [[H | _] | _] -> (parameters (length H)))
 
 (define prolog-fbody
-   [] _ _ Lock Key _ true -> [unlock Lock Key]
-   [[H B]] Parameters Bindings Lock Key Continuation false
-        ->  (let Continue (continue H B Bindings Lock Key Continuation)
-                 [if [unlocked? Lock]
-                     (compile-head +m H Parameters Bindings Continue)
-                     false])
-   [[H B] | Clauses] Parameters Bindings Lock Key Continuation HasCut?
-        -> (let Case (protect (gensym C))
-                     Continue (continue H B Bindings Lock Key Continuation)
-                     [let Case [if [unlocked? Lock]
-                                   (compile-head +m H Parameters Bindings Continue)
-                                   false]
-                          [if [= Case false]
-                              (prolog-fbody Clauses Parameters Bindings Lock Key Continuation HasCut?)
-                              Case]])
-   _ _ _ _ _ _ _ -> (simple-error "implementation error in shen.prolog-fbody"))
+  [] _ _ Lock Key _ true -> [unlock Lock Key]
+  [[H B]] Parameters Bindings Lock Key Continuation false
+  ->  (let Continue (continue H B Bindings Lock Key Continuation)
+           [if [unlocked? Lock]
+               (compile-head +m H Parameters Bindings Continue)
+               false])
+  [[H B] | Clauses] Parameters Bindings Lock Key Continuation HasCut?
+  -> (let Case (protect (gensym C))
+               Continue (continue H B Bindings Lock Key Continuation)
+               [let Case [if [unlocked? Lock]
+                             (compile-head +m H Parameters Bindings Continue)
+                             false]
+                    [if [= Case false]
+                        (prolog-fbody Clauses Parameters Bindings Lock Key Continuation HasCut?)
+                        Case]])
+  _ _ _ _ _ _ _ -> (simple-error "implementation error in shen.prolog-fbody"))
 
 (define unlock
   Lock Key -> (if (and (locked? Lock) (fits? Key Lock))
@@ -285,18 +283,18 @@
   X _ _ -> X)
 
 (define compile-head
-   _ [] [] Bindings Continuation                 -> Continuation
-   Mode [[+m Si] | S] T Bindings Continuation    -> (compile-head Mode [+m Si Mode | S] T Bindings Continuation)
-   Mode [[-m Si] | S] T Bindings Continuation    -> (compile-head Mode [-m Si Mode | S] T Bindings Continuation)
-   _ [-m | S] T Bindings Continuation            -> (compile-head -m S T Bindings Continuation)
-   _ [+m | S] T Bindings Continuation            -> (compile-head +m S T Bindings Continuation)
-   Mode [Si | S] [_ | T] Bindings Continuation   -> (compile-head Mode S T Bindings Continuation)         where (wildcard? Si)
-   Mode [Si | S] T Bindings Continuation         -> (variable-case Mode [Si | S] T Bindings Continuation) where (variable? Si)
-   -m [Si | S] T Bindings Continuation           -> (atom-case-minus [Si | S] T Bindings Continuation)    where (atom? Si)
-   -m [[cons Sa Sb] | S] T Bindings Continuation -> (cons-case-minus [[cons Sa Sb] | S] T Bindings Continuation)
-   +m [Si | S] T Bindings Continuation           -> (atom-case-plus [Si | S] T Bindings Continuation)     where (atom? Si)
-   +m [[cons Sa Sb] | S] T Bindings Continuation -> (cons-case-plus [[cons Sa Sb] | S] T Bindings Continuation)
-   _ _ _ _ _                           -> (simple-error "implementation error in shen.compile-head"))
+  _ [] [] Bindings Continuation                 -> Continuation
+  Mode [[+m Si] | S] T Bindings Continuation    -> (compile-head Mode [+m Si Mode | S] T Bindings Continuation)
+  Mode [[-m Si] | S] T Bindings Continuation    -> (compile-head Mode [-m Si Mode | S] T Bindings Continuation)
+  _ [-m | S] T Bindings Continuation            -> (compile-head -m S T Bindings Continuation)
+  _ [+m | S] T Bindings Continuation            -> (compile-head +m S T Bindings Continuation)
+  Mode [Si | S] [_ | T] Bindings Continuation   -> (compile-head Mode S T Bindings Continuation)         where (wildcard? Si)
+  Mode [Si | S] T Bindings Continuation         -> (variable-case Mode [Si | S] T Bindings Continuation) where (variable? Si)
+  -m [Si | S] T Bindings Continuation           -> (atom-case-minus [Si | S] T Bindings Continuation)    where (atom? Si)
+  -m [[cons Sa Sb] | S] T Bindings Continuation -> (cons-case-minus [[cons Sa Sb] | S] T Bindings Continuation)
+  +m [Si | S] T Bindings Continuation           -> (atom-case-plus [Si | S] T Bindings Continuation)     where (atom? Si)
+  +m [[cons Sa Sb] | S] T Bindings Continuation -> (cons-case-plus [[cons Sa Sb] | S] T Bindings Continuation)
+  _ _ _ _ _                           -> (simple-error "implementation error in shen.compile-head"))
 
 (define variable-case
   Mode [Si | S] [Ti | T] Bindings Continuation -> (if (variable? Ti)
@@ -320,8 +318,8 @@
                                                                                   [Sa Sb | S]
                                                                                   [[hd Tm] [tl Tm] | T]
                                                                                   Bindings Continuation)
-                                                         false]])
-   _ _ _ _ -> (simple-error "implementation error in shen.cons-case-minus"))
+                                                                   false]])
+  _ _ _ _ -> (simple-error "implementation error in shen.cons-case-minus"))
 
 (define atom-case-plus
   [Si | S] [Ti | T] Bindings Continuation -> (let Tm (gensym (protect Tm))
@@ -333,26 +331,26 @@
                                                            [if [pvar? Tm]
                                                                [bind! Tm (demode Si) Bindings GoTo]
                                                                false]]])
-   _ _ _ _ -> (simple-error "implementation error in shen.atom-case-plus"))
+  _ _ _ _ -> (simple-error "implementation error in shen.atom-case-plus"))
 
 (define cons-case-plus
   [[cons Sa Sb] | S] [Ti | T] Bindings Continuation
-   -> (let Tm (gensym (protect Tm))
-           GoTo (gensym (protect GoTo))
-           Vars (extract-vars [Sa | Sb])
-           Tame (tame [cons Sa Sb])
-           TVars (extract-vars Tame)
-           [let Tm [lazyderef Ti Bindings]
-                GoTo (goto Vars (compile-head +m S T Bindings Continuation))
-                [if [cons? Tm]
-                    (compile-head +m [Sa Sb] [[hd Tm] [tl Tm]] Bindings (invoke GoTo Vars))
-                    [if [pvar? Tm]
-                        (stpart TVars [bind! Tm
-                                           (demode Tame)
-                                           Bindings
-                                           [freeze (invoke GoTo Vars)]] Bindings)
-                        false]]])
-     _ _ _ _ -> (simple-error "implementation error in shen.cons-case-plus"))
+  -> (let Tm (gensym (protect Tm))
+          GoTo (gensym (protect GoTo))
+          Vars (extract-vars [Sa | Sb])
+          Tame (tame [cons Sa Sb])
+          TVars (extract-vars Tame)
+          [let Tm [lazyderef Ti Bindings]
+               GoTo (goto Vars (compile-head +m S T Bindings Continuation))
+               [if [cons? Tm]
+                   (compile-head +m [Sa Sb] [[hd Tm] [tl Tm]] Bindings (invoke GoTo Vars))
+                   [if [pvar? Tm]
+                       (stpart TVars [bind! Tm
+                                          (demode Tame)
+                                          Bindings
+                                          [freeze (invoke GoTo Vars)]] Bindings)
+                       false]]])
+  _ _ _ _ -> (simple-error "implementation error in shen.cons-case-plus"))
 
 (define demode
   [+m X] -> (demode X)
@@ -411,29 +409,29 @@
   PVar Si Bindings -> (address-> Bindings (<-address PVar 1) Si))
 
 (define unwind
-   PVar Bindings Compute -> (do (address-> Bindings (<-address PVar 1) -null-) Compute))
+  PVar Bindings Compute -> (do (address-> Bindings (<-address PVar 1) -null-) Compute))
 
 (define stpart
   [] Continuation _ -> Continuation
   [X | Y] Continuation Bindings -> [let X [newpv Bindings]
                                           [gc Bindings (stpart Y Continuation Bindings)]]
-   _ _ _ -> (simple-error "implementation error in shen.stpart"))
+  _ _ _ -> (simple-error "implementation error in shen.stpart"))
 
 (define gc
-   Bindings Computation -> (if (= Computation false)
-                             (let N (ticket-number Bindings)
-                                  (do (decrement-ticket N Bindings)
-                                      Computation))
-                             Computation))
+  Bindings Computation -> (if (= Computation false)
+                            (let N (ticket-number Bindings)
+                                 (do (decrement-ticket N Bindings)
+                                     Computation))
+                            Computation))
 
 (define decrement-ticket
   N Bindings -> (address-> Bindings 1 (- N 1)))
 
 (define newpv
-   Bindings -> (let N (ticket-number Bindings)
-                    NewBindings (make-prolog-variable N)
-                    NextTicket (nextticket Bindings N)
-                    NewBindings))
+  Bindings -> (let N (ticket-number Bindings)
+                   NewBindings (make-prolog-variable N)
+                   NextTicket (nextticket Bindings N)
+                   NewBindings))
 
 (define ticket-number
   Bindings -> (<-address Bindings 1))
@@ -457,32 +455,32 @@
            (error "prolog vector size: size should be a positive integer; not ~A" N)))
 
 (define lzy=!
-   X X _ Continuation -> (thaw Continuation)
-   X Y Bindings Continuation -> (bind! X Y Bindings Continuation)
+  X X _ Continuation -> (thaw Continuation)
+  X Y Bindings Continuation -> (bind! X Y Bindings Continuation)
                                  where (and (pvar? X) (not (occurs-check? X (deref Y Bindings))))
-   X Y Bindings Continuation -> (bind! Y X Bindings Continuation)
+  X Y Bindings Continuation -> (bind! Y X Bindings Continuation)
                                  where (and (pvar? Y) (not (occurs-check? Y (deref X Bindings))))
-   [X | Y] [W | Z] Bindings Continuation -> (lzy=! (lazyderef X Bindings)
-                                                   (lazyderef W Bindings)
-                                                   Bindings
-                                                   (freeze (lzy=! (lazyderef Y Bindings)
-                                                                  (lazyderef Z Bindings)
-                                                                  Bindings
-                                                                  Continuation)))
-   _ _ _ _ -> false)
-
-(define lzy=
-   X X _ Continuation -> (thaw Continuation)
-   X Y Bindings Continuation -> (bind! X Y Bindings Continuation) where (pvar? X)
-   X Y Bindings Continuation -> (bind! Y X Bindings Continuation) where (pvar? Y)
-   [X | Y] [W | Z] Bindings Continuation -> (lzy= (lazyderef X Bindings)
+  [X | Y] [W | Z] Bindings Continuation -> (lzy=! (lazyderef X Bindings)
                                                   (lazyderef W Bindings)
                                                   Bindings
-                                                  (freeze (lzy= (lazyderef Y Bindings)
-                                                                (lazyderef Z Bindings)
-                                                                Bindings
-                                                                Continuation)))
-   _ _ _ _ -> false)
+                                                  (freeze (lzy=! (lazyderef Y Bindings)
+                                                                 (lazyderef Z Bindings)
+                                                                 Bindings
+                                                                 Continuation)))
+  _ _ _ _ -> false)
+
+(define lzy=
+  X X _ Continuation -> (thaw Continuation)
+  X Y Bindings Continuation -> (bind! X Y Bindings Continuation) where (pvar? X)
+  X Y Bindings Continuation -> (bind! Y X Bindings Continuation) where (pvar? Y)
+  [X | Y] [W | Z] Bindings Continuation -> (lzy= (lazyderef X Bindings)
+                                                 (lazyderef W Bindings)
+                                                 Bindings
+                                                 (freeze (lzy= (lazyderef Y Bindings)
+                                                               (lazyderef Z Bindings)
+                                                               Bindings
+                                                               Continuation)))
+  _ _ _ _ -> false)
 
 (define occurs-check?
   X X -> true
@@ -500,17 +498,17 @@
 
 (define is
   X Y Bindings Lock Key Continuation
-   -> (lzy= (lazyderef X Bindings)
-            (lazyderef Y Bindings)
-            Bindings
-            Continuation))
+  -> (lzy= (lazyderef X Bindings)
+           (lazyderef Y Bindings)
+           Bindings
+           Continuation))
 
 (define is!
   X Y Bindings Lock Key Continuation
-   -> (lzy=! (lazyderef X Bindings)
-             (lazyderef Y Bindings)
-             Bindings
-             Continuation))
+  -> (lzy=! (lazyderef X Bindings)
+            (lazyderef Y Bindings)
+            Bindings
+            Continuation))
 
 (define bind
   X Y Bindings _ _ Continuation -> (bind! X Y Bindings Continuation))

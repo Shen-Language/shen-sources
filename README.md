@@ -22,17 +22,28 @@ These resources provide complete Shen environments for programming.
   <img src="https://raw.githubusercontent.com/Shen-Language/shen-sources/master/assets/shen.png" align="right">
 </a>
 
-This repository hosts a slightly modified version of the sources for the kernel of [Mark Tarver's](http://www.marktarver.com/) Shen programming language.
+This repository maintains the portable kernel of [Mark Tarver’s](http://www.marktarver.com/) Shen programming language. Ports use the kernel to build a complete Shen implementation.
 
-Note that this repository does not contain a runnable implementation of Shen, just the language kernel code that can be used by porters to create a full implementation of the language.
+The [Shen language documentation](http://shenlanguage.org/shendoc.htm) is available on the main website.
 
-> **NOTE** To obtain a runnable version, consider the reference implementation from the [main website](https://shenlanguage.org/download.html) or [Shen/Scheme](https://github.com/tizoc/shen-scheme).
+## Changing the portable kernel
 
-Documentation for the Shen Language is the [shendoc](http://shenlanguage.org/shendoc.htm) hosted on the [main website](http://www.shenlanguage.org).
+The files in `sources/` are generated and committed to Git. Ordinary builds and ports use them directly. You only need the `pristine/` submodule and [shen-compose](https://github.com/tizoc/shen-compose) to regenerate or verify the portable sources.
+
+In a Git checkout, `pristine/` pins a release from [the original Shen distributions](https://github.com/Shen-Language/original-shen-sources). The [composition configuration](compose.shen) selects the upstream inputs. Each feature in `modifications/` describes what the portable kernel changes and why.
+
+To contribute a kernel change, follow the [maintainer guide](modifications/README.md) to install shen-compose, then initialize the submodule and inspect the existing changes.
+
+```sh
+git submodule update --init -- pristine
+make list-modifications
+```
+
+Edit the relevant feature in `modifications/`, run `make update-sources` and `make test-composition`, then review the diff. Commit the feature and its regenerated `sources/` files together.
 
 ## Generating Kλ
 
-> **IMPORTANT** This is not required when downloading the [releases](https://github.com/Shen-Language/shen-cl/releases) (recommended).
+The [kernel release packages](https://github.com/Shen-Language/shen-sources/releases) include prebuilt Kλ.
 
 Shen is a self-hosted language, so its kernel implementation is written in Shen. Building Kλ from the Shen sources requires an executable built from the previous release of Shen.
 
