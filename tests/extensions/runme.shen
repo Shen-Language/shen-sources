@@ -10,5 +10,6 @@
 (load "tests/extensions/namespaces/tests.shen")
 
 (load "tests/extensions/expand-dynamic/tests.shen")
+(load "tests/extensions/source-positions/tests.shen")
 
 (extension-tests.finish)

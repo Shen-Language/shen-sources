@@ -60,8 +60,8 @@
    -> (value *step*))
 
 (define spy
-  + -> (set *spy* true)
-  - -> (set *spy* false)
+  + -> (do (set *watching* true) (set *spy* true))
+  - -> (do (set *watching* false) (set *spy* false))
   _ -> (error "spy expects a + or a -.~%"))
 
 (define spy?

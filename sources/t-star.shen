@@ -18,7 +18,12 @@
 
 (defprolog toplevel-forms
   (- [define F | X]) A  <-- (when (type-theory-enabled?)) ! (signal-def (value *spy*) F) (t* [define F | X] A);
-  X A                   <-- (system-S [X (intern ":") A] []);)
+  X A                   <-- (system-S [X (intern ":") A] []);
+  X A                   <-- (when (watch-again)) (system-S [X (intern ":") A] []);
+  X _                   <-- (expression-failed X);)
+
+(define expression-failed
+  X _ _ _ _ -> (do (report-failure [expression-failed X]) false))
 
 (defprolog signal-def
   (- false) _ <--;
@@ -100,6 +105,16 @@
                  (error "input aborted~%")
                  (nl))))
 
+\\ Spying shows the goal; otherwise the type failure hook receives it, with
+\\ the term as the checker holds it, to compare by identity.
+(define watch
+  X A Hyps Bindings Lock Key Continuation
+   -> (if (value *spy*)
+          (show [X (intern ":") A] Hyps Bindings Lock Key Continuation)
+          (do ((value *type-failure-hook*)
+                [goal (lazyderef X Bindings) (deref A Bindings) (deref Hyps Bindings) Continuation])
+              false)))
+
 (define type-theory-enabled?
   -> (value *shen-type-theory-enabled?*))
 
@@ -109,7 +124,7 @@
          false))
 
 (defprolog system-S-h
-  X A Hyp                         <-- (when (value *spy*)) (show [X (intern ":") A] Hyp);
+  X A Hyp                         <-- (when (value *watching*)) (watch X A Hyp);
   X A _                           <-- (when (not (cons? (1 X)))) (primitive X A);
   X A Hyp                         <-- (by-hypothesis X A Hyp);
   (- [F]) A Hyp                   <-- (lookupsig F [--> A]);
@@ -279,7 +294,29 @@
 
 (defprolog t*-rule
   _ _ Ps R A <-- (t*-rule-h Ps R A);
-  F Counter _ _ _ <-- (bind Err (error "type error in rule ~A of ~A~%" (0 Counter) (0 F)));)
+  _ _ Ps R A <-- (when (watch-again)) (t*-rule-h Ps R A);
+  F Counter _ _ _ <-- (bind Err (rule-failed (0 F) (0 Counter)));)
+
+\\ With a type failure hook set, and not spying, what failed is checked again
+\\ for the hook, its inferences uncounted: see doc/type-failure-hook.md.
+(define watch-again
+  -> (if (or (value *spy*) (= (value *type-failure-hook*) false))
+         false
+         (do (set *failure-inferences* (inferences))
+             (set *infs* 0)
+             (set *watching* true)
+             true)))
+
+(define report-failure
+  Event -> (if (and (value *watching*) (not (value *spy*)))
+               (do (set *watching* false)
+                   (set *infs* (value *failure-inferences*))
+                   ((value *type-failure-hook*) Event))
+               skip))
+
+(define rule-failed
+  F N -> (do (report-failure [rule-failed F N])
+             (error "type error in rule ~A of ~A~%" N F)))
 
 (defprolog t*-rule-h
   (- []) R (- [--> A]) <-- ! (t*-correct R A []);

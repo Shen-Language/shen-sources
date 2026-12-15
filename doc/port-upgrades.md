@@ -12,6 +12,17 @@ listed under [Unreleased](#unreleased), as in the changelog.
 
 ## Unreleased
 
+### Type failure hook
+
+Replace the generated kernel. A rule or an expression that fails to
+typecheck is checked once more when `shen.*type-failure-hook*` is set, and
+the hook receives the goals tried; see
+[type failure hook](type-failure-hook.md). `system-S-h`'s first clause now
+tests `shen.*watching*`, which `spy` sets, where it tested `shen.*spy*`, and
+calls `shen.watch`, which shows the goal when spying. Ports that override
+`spy`, `shen.toplevel-forms`, `shen.t*-rule` or `shen.system-S-h` should
+follow. Nothing changes for checks that pass, and no primitive is new.
+
 ## 43.7
 
 ### Standard library exports
