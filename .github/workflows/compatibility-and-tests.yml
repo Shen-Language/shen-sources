@@ -24,8 +24,8 @@ jobs:
 
       - name: Verify committed sources and test regeneration
         env:
-          COMPOSE_VERSION: '0.2.0'
-          COMPOSE_SHA256: 65167d7a3ba723cf5313428c0a5fc0eb56874f29dd0af04c89fee68898d249af
+          COMPOSE_VERSION: '0.3.0'
+          COMPOSE_SHA256: c355e07dacefbbdee1eba670fa9abeea48305639ec9ddb2239ffb2529b737e8e
         run: |
           set -euo pipefail
           asset="shen-compose-${COMPOSE_VERSION}-linux-x86_64-static"

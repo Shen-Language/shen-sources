@@ -81,9 +81,11 @@
   (/. Form (do (set source-tests.*empty-calls* (+ 1 (value source-tests.*empty-calls*))) [])))
 (let Stream (open "tests/extensions/source-forms/fixtures/empty.shen" in)
      Empty (lineread Stream)
+     Recorded (value shen.*it*)
      Next (lineread Stream)
      Closed (close Stream)
   (do (extension-tests.assert-equal "empty expansion consumes exactly its own line" Empty [])
+      (extension-tests.assert-equal "recorded input keeps byte order" Recorded "(source-tests.empty)")
       (extension-tests.assert-equal "following line remains unread" Next [42])
       (extension-tests.assert-equal "empty handler is not retried" (value source-tests.*empty-calls*) 1)))
 

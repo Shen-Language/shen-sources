@@ -8,6 +8,8 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/)
 
 ### Changed
 
+- `read` and `lineread` now accumulate input without copying the entire
+  prefix for each byte, speeding up long lines.
 - Maintainers now use [shen-compose](https://github.com/tizoc/shen-compose)
   to generate the portable kernel from [Mark Tarver’s original sources](https://github.com/Shen-Language/original-shen-sources)
   and feature files in `modifications/`. Each feature explains what changes

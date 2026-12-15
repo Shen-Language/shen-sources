@@ -41,14 +41,20 @@
 
 (target "reader.shen")
 
-\\ Process forms after a successful parse, including at EOF. An empty
-\\ expansion still consumes its input.
+\\ Prepend each byte instead of copying the entire prefix. Restore input
+\\ order for parsing and recording. Expand only successfully parsed forms.
 (replace-expressions read-loop
+  (match 2 (append Bytes [Byte]))
+  (with [Byte | Bytes])
+
   (match (compile (/. X (<s-exprs> X)) Bytes))
-  (with (process-sexprs (original-expression)))
+  (with (process-sexprs (compile (/. X (<s-exprs> X)) (reverse Bytes))))
+
+  (match (try-parse Bytes))
+  (with (try-parse (reverse Bytes)))
 
   (match (do (record-it Bytes) Parse))
-  (with (do (record-it Bytes) (process-sexprs Parse))))
+  (with (do (record-it (reverse Bytes)) (process-sexprs Parse))))
 
 \\ Limit retries to parsing so a handler error cannot be mistaken for
 \\ incomplete input.

@@ -86,19 +86,19 @@
   _ 94 Bytes Terminate?      -> (error "read aborted")
   _ -1 Bytes Terminate?       -> (if (empty? Bytes)
                                      (simple-error "error: empty stream")
-                                     (process-sexprs (compile (/. X (<s-exprs> X)) Bytes)))
+                                     (process-sexprs (compile (/. X (<s-exprs> X)) (reverse Bytes))))
   Stream 0 Bytes Terminate?    -> (read-loop Stream (my-read-byte Stream) Bytes Terminate?)
   Stream Byte Bytes Terminate? -> (if (Terminate? Byte)
-                                      (let Parse (try-parse Bytes)
+                                      (let Parse (try-parse (reverse Bytes))
                                           (if (nothing-doing? Parse)
                                               (read-loop Stream
                                                          (my-read-byte Stream)
-                                                         (append Bytes [Byte])
+                                                         [Byte | Bytes]
                                                          Terminate?)
-                                              (do (record-it Bytes) (process-sexprs Parse))))
+                                              (do (record-it (reverse Bytes)) (process-sexprs Parse))))
                                       (read-loop Stream
                                                 (my-read-byte Stream)
-                                                (append Bytes [Byte])
+                                                [Byte | Bytes]
                                                 Terminate?)))
 
 \\ Only parsing is speculative. An empty expansion still consumes its input,
